@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Agendamento Barbearia</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { font-family: Arial, sans-serif; background:#111; color:#fff; margin:0; padding:20px; }
+    h1 { text-align:center; }
+    .card { background:#1c1c1c; padding:15px; border-radius:10px; margin-bottom:15px; }
+    label { display:block; margin-top:10px; }
+    input, select, button {
+      width:100%; padding:10px; margin-top:5px;
+      border-radius:6px; border:none;
+    }
+    button { background:#e63946; color:#fff; font-size:16px; cursor:pointer; margin-top:15px; }
+    button:hover { opacity:0.9; }
+    .agenda { margin-top:20px; }
+    .item { background:#2a2a2a; padding:10px; border-radius:6px; margin-bottom:8px; }
+  </style>
+</head>
+<body>
+
+<h1>💈 Agendamento Online</h1>
+
+<div class="card">
+  <h2>Agendar horário</h2>
+
+  <label>Nome e sobrenome do cliente</label>
+  <input id="nome" placeholder="Ex: João Silva" />
+
+  <label>Serviço</label>
+  <select id="servico">
+    <option>Corte de cabelo</option>
+    <option>Barba</option>
+    <option>Corte + Barba</option>
+  </select>
+
+  <label>Data</label>
+  <input type="date" id="data" />
+
+  <label>Horário</label>
+  <input type="time" id="hora" min="12:00" max="20:00" step="1800" />
+
+  <button onclick="agendar()">Confirmar Agendamento</button>
+</div>
+
+<div class="card agenda">
+  <h2>📅 Agenda</h2>
+  <div id="lista"></div>
+</div>
+
+<script>
+  const lista = document.getElementById('lista');
+
+  function carregar() {
+    lista.innerHTML = '';
+    const dados = JSON.parse(localStorage.getItem('agenda') || '[]');
+
+    dados.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.className = 'item';
+
+      // Formata data para dia/mês
+      const partes = item.data.split('-');
+      const dataFormatada = `${partes[2]}/${partes[1]}`;
+
+      div.innerHTML = `<strong>${item.nome}</strong><br>
+        ${item.servico}<br>
+        ${dataFormatada} às ${item.hora}`;
+      lista.appendChild(div);
+    });
+  }
+
+  function agendar() {
+    const nome = document.getElementById('nome').value.trim();
+    const servico = document.getElementById('servico').value;
+    const data = document.getElementById('data').value;
+    const hora = document.getElementById('hora').value;
+
+    if (!nome || !data || !hora) {
+      alert('Preencha todos os campos');
+      return;
+    }
+
+    // Nome e sobrenome
+    if (nome.split(' ').length < 2) {
+      alert('Digite nome e sobrenome');
+      return;
+    }
+
+    // Verifica dia da semana (domingo = 0)
+    const diaSemana = new Date(data + 'T00:00').getDay();
+    if (diaSemana === 0) {
+      alert('Agendamentos apenas de segunda a sábado');
+      return;
+    }
+
+    // Verifica horário entre 12:00 e 20:00
+    if (hora < '12:00' || hora > '20:00') {
+      alert('Horário permitido apenas das 12:00 às 20:00');
+      return;
+    }
+
+    const dados = JSON.parse(localStorage.getItem('agenda') || '[]');
+    dados.push({ nome, servico, data, hora });
+    localStorage.setItem('agenda', JSON.stringify(dados));
+
+    document.getElementById('nome').value = '';
+    carregar();
+    alert('Horário agendado com sucesso!');
+  }
+
+  carregar();
+</script>
+
+</body>
+</html>
